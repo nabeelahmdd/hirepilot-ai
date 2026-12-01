@@ -41,3 +41,5 @@ uploads/
 artifacts/
 .cache/
 .private/
+# Architecture validation
+.import_linter_cache/
