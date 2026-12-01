@@ -1,0 +1,170 @@
+[project]
+name = "hirepilot-ai"
+version = "0.0.1"
+description = "Full-stack agentic AI recruitment platform"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.16,<2",
+    "asyncpg>=0.30,<1",
+    "fastapi>=0.115,<1",
+    "pydantic-settings>=2.8,<3",
+    "sqlalchemy[asyncio]>=2.0,<3",
+    "uvicorn[standard]>=0.34,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hirepilot_ai"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27,<1",
+    "import-linter>=2.11,<3",
+    "mypy>=1.15,<2",
+    "pre-commit>=4,<5",
+    "pytest>=8,<10",
+    "pytest-asyncio>=0.26,<2",
+    "pytest-cov>=5,<8",
+    "ruff>=0.11,<1",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+indent-width = 4
+src = ["src"]
+
+extend-exclude = [
+    "build",
+    "dist",
+    "node_modules",
+]
+
+
+[tool.ruff.lint]
+select = [
+    "E",       # PEP 8 errors
+    "W",       # PEP 8 warnings
+    "F",       # Pyflakes
+    "I",       # Import sorting
+    "B",       # Common programming bugs
+    "UP",      # Modern Python syntax
+    "N",       # Naming conventions
+    "ASYNC",   # Async programming issues
+    "S",       # Security checks
+    "TID",     # Import conventions
+    "TC004",   # Runtime imports inside TYPE_CHECKING
+    "TC005",   # Empty type-checking blocks
+    "RUF100",  # Unused noqa directives
+]
+
+ignore = [
+    "E501",    # Let formatter handle line length
+]
+
+
+[tool.ruff.lint.isort]
+known-first-party = ["hirepilot_ai"]
+
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+warn_unreachable = true
+warn_unused_configs = true
+show_error_codes = true
+pretty = true
+
+ignore_missing_imports = false
+implicit_reexport = false
+
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+
+testpaths = [
+    "src/hirepilot_ai",
+    "tests",
+]
+
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+]
+
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+
+markers = [
+    "unit: isolated unit tests",
+    "integration: tests requiring external components",
+    "e2e: end-to-end business workflows",
+    "security: security and authorization tests",
+    "slow: long-running tests",
+    "ai: tests involving AI components",
+    "live_llm: tests requiring a live LLM provider",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["hirepilot_ai"]
+
+omit = [
+    "*/tests/*",
+    "*/conftest.py",
+]
+
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+precision = 2
+
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+[tool.importlinter]
+root_package = "hirepilot_ai"
+include_external_packages = false
+exclude_type_checking_imports = true
+
+
+[[tool.importlinter.contracts]]
+name = "HirePilot packages must not have circular dependencies"
+type = "acyclic_siblings"
+ancestors = ["hirepilot_ai"]
+depth = 10

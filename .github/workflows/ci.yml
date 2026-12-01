@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install
+
+      - name: Verify Python and uv versions
+        run: |
+          uv --version
+          uv run --locked python --version
+
+      - name: Verify dependency lockfile
+        run: uv lock --check
+
+      - name: Install project dependencies
+        run: uv sync --locked --dev
+
+      - name: Verify dependency compatibility
+        run: uv pip check
+
+      - name: Run Ruff lint checks
+        run: uv run --locked ruff check .
+
+      - name: Run Ruff formatting checks
+        run: uv run --locked ruff format --check .
+
+      - name: Run mypy type checks
+        run: uv run --locked mypy src tests
+
+      - name: Validate architecture
+        run: uv run --locked lint-imports
+
+      - name: Run tests with coverage
+        run: |
+          uv run --locked pytest \
+            -v \
+            --cov \
+            --cov-report=term-missing
+
+      - name: Run pre-commit checks
+        run: |
+          uv run --locked pre-commit run \
+            --all-files \
+            --show-diff-on-failure
+
+      - name: Build Python distributions
+        run: uv build
