@@ -19,3 +19,62 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hirepilot_ai"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.11,<1",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+indent-width = 4
+src = ["src"]
+
+extend-exclude = [
+    "build",
+    "dist",
+    "node_modules",
+]
+
+
+[tool.ruff.lint]
+select = [
+    "E",       # PEP 8 errors
+    "W",       # PEP 8 warnings
+    "F",       # Pyflakes
+    "I",       # Import sorting
+    "B",       # Common programming bugs
+    "UP",      # Modern Python syntax
+    "N",       # Naming conventions
+    "ASYNC",   # Async programming issues
+    "S",       # Security checks
+    "TID",     # Import conventions
+    "TC004",   # Runtime imports inside TYPE_CHECKING
+    "TC005",   # Empty type-checking blocks
+    "RUF100",  # Unused noqa directives
+]
+
+ignore = [
+    "E501",    # Let formatter handle line length
+]
+
+
+[tool.ruff.lint.isort]
+known-first-party = ["hirepilot_ai"]
+
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
